@@ -4,6 +4,7 @@ allowBuilds:
 # 供应链：依赖版本固定（见 pnpm-lock.yaml），并覆盖已知存在高危公告的传递依赖。
 overrides:
   fast-uri: ^3.1.7
+  semver: ^7.8.6
   source-map-js: ^1.2.2
 minimumReleaseAgeExclude:
   - '@astrojs/markdown-satteri@0.4.9'

@@ -22,7 +22,7 @@
 
 ### 环境要求
 
-- Node.js 20.19+ 或 22.12+
+- Node.js 22.23.4+（Astro 7.5 要求）
 - pnpm 12+（仓库通过 `packageManager: pnpm@12.0.0-rc.3` 固定版本，推荐 `corepack enable`）
 
 ### 安装和运行
@@ -198,7 +198,7 @@ pnpm security:audit  # 依赖漏洞审计（高危以上失败）
 
 | 技术 | 版本 | 描述 |
 |------|------|------|
-| [Astro](https://astro.build) | 7.4 | 静态站点构建（Vite 8 驱动） |
+| [Astro](https://astro.build) | 7.5 | 静态站点构建（Vite 8 驱动） |
 | [Tailwind CSS](https://tailwindcss.com) | 4.3 | 实用优先 CSS 框架（Vite 插件集成） |
 | [Font Awesome Free](https://fontawesome.com) | 7.3 | 图标库 |
 | [TypeScript](https://www.typescriptlang.org) | 6.0 | 类型安全的 JavaScript（strict） |
