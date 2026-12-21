@@ -32,6 +32,20 @@ let initWarning: string | null = null;
 let pendingLegacyCleanup = false;
 let storedConfigLoaded = false;
 
+// 撤销/重做：仅记录本地用户操作（远端 storage 事件会清空历史）。
+const MAX_HISTORY = 50;
+let undoStack: PanelConfig[] = [];
+let redoStack: PanelConfig[] = [];
+
+const recordHistory = (previous: PanelConfig): void => {
+    undoStack.push(previous);
+    if (undoStack.length > MAX_HISTORY) undoStack.shift();
+    redoStack = [];
+};
+
+export const canUndoPanelConfig = (): boolean => undoStack.length > 0;
+export const canRedoPanelConfig = (): boolean => redoStack.length > 0;
+
 const listeners = new Set<PanelStoreListener>();
 
 const makeFailure = (
@@ -140,6 +154,11 @@ const commitConfig = (next: PanelConfig, source: "local" | "remote"): void => {
     if (previous) notifyChange(previous, next, source);
 };
 
+const clearHistory = (): void => {
+    undoStack = [];
+    redoStack = [];
+};
+
 const handleStorageEvent = (event: StorageEvent): void => {
     if (event.key !== PANEL_CONFIG_STORAGE_KEY) return;
 
@@ -149,6 +168,7 @@ const handleStorageEvent = (event: StorageEvent): void => {
         currentConfig = fallback;
         pendingLegacyCleanup = true;
         storedConfigLoaded = false;
+        clearHistory();
         if (previous) notifyChange(previous, fallback, "remote");
         return;
     }
@@ -166,6 +186,7 @@ const handleStorageEvent = (event: StorageEvent): void => {
     const previous = currentConfig;
     currentConfig = parsed.value;
     storedConfigLoaded = true;
+    clearHistory();
     if (previous) notifyChange(previous, parsed.value, "remote");
 };
 
@@ -230,7 +251,8 @@ export const subscribePanelConfig = (
 export const updatePanelConfig = (
     mutator: (draft: PanelConfig) => void,
 ): StoreResult<PanelConfig> => {
-    const draft = clonePanelConfig(ensureConfig());
+    const previous = clonePanelConfig(ensureConfig());
+    const draft = clonePanelConfig(previous);
 
     try {
         mutator(draft);
@@ -250,6 +272,9 @@ export const updatePanelConfig = (
     const persisted = persistConfig(validation.value);
     if (!persisted.ok) return persisted;
 
+    if (JSON.stringify(previous) !== JSON.stringify(validation.value)) {
+        recordHistory(previous);
+    }
     commitConfig(validation.value, "local");
     return { ok: true, value: clonePanelConfig(validation.value) };
 };
@@ -263,8 +288,48 @@ export const replacePanelConfig = (candidate: unknown): StoreResult<PanelConfig>
     const persisted = persistConfig(validation.value);
     if (!persisted.ok) return persisted;
 
+    const previous = ensureConfig();
+    if (JSON.stringify(previous) !== JSON.stringify(validation.value)) {
+        recordHistory(clonePanelConfig(previous));
+    }
     commitConfig(validation.value, "local");
     return { ok: true, value: clonePanelConfig(validation.value) };
+};
+
+const restoreHistorySnapshot = (
+    target: PanelConfig,
+    targetStack: PanelConfig[],
+    sourceStack: PanelConfig[],
+): StoreResult<PanelConfig> => {
+    const validation = validatePanelConfig(target);
+    if (!validation.ok) {
+        targetStack.push(target);
+        return makeFailure("invalid", "历史配置校验失败，操作已取消", validation.errors);
+    }
+
+    const current = clonePanelConfig(ensureConfig());
+    const persisted = persistConfig(validation.value);
+    if (!persisted.ok) {
+        targetStack.push(target);
+        return persisted;
+    }
+
+    sourceStack.push(current);
+    if (sourceStack.length > MAX_HISTORY) sourceStack.shift();
+    commitConfig(validation.value, "local");
+    return { ok: true, value: clonePanelConfig(validation.value) };
+};
+
+export const undoPanelConfig = (): StoreResult<PanelConfig> => {
+    const target = undoStack.pop();
+    if (!target) return makeFailure("invalid", "没有可撤销的操作");
+    return restoreHistorySnapshot(target, undoStack, redoStack);
+};
+
+export const redoPanelConfig = (): StoreResult<PanelConfig> => {
+    const target = redoStack.pop();
+    if (!target) return makeFailure("invalid", "没有可重做的操作");
+    return restoreHistorySnapshot(target, redoStack, undoStack);
 };
 
 /**

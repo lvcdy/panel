@@ -1,7 +1,7 @@
 import { closeSettingsPanel } from "../settings";
 import { showToast } from "../toast";
 import { getIconQueryUrl, isValidHttpUrl } from "../utils";
-import { isConfirmDialogOpen } from "./confirm";
+import { openDialog, type DialogHandle } from "../dialog";
 import { isValidIconClass, normalizeIconClass } from "./icon";
 import {
     addLink,
@@ -72,7 +72,7 @@ let isOpen = false;
 let elements: SiteEditorElements | null = null;
 let mode: EditorMode = "add";
 let editingLinkId: string | null = null;
-let lastFocused: HTMLElement | null = null;
+let dialogHandle: DialogHandle | null = null;
 
 const getElement = <T extends HTMLElement>(id: string): T | null =>
     document.getElementById(id) as T | null;
@@ -566,16 +566,15 @@ export const openSiteEditor = (options: OpenSiteEditorOptions): void => {
         fillFormForAdd(selectedCategoryId);
     }
 
-    lastFocused =
-        document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : null;
-
     elements.modal.classList.remove("hidden");
     elements.modal.setAttribute("aria-hidden", "false");
     isOpen = true;
     updatePreview();
-    window.setTimeout(() => elements?.nameInput.focus(), 0);
+    dialogHandle = openDialog({
+        modal: elements.modal,
+        onRequestClose: () => closeSiteEditor(),
+        initialFocus: elements.nameInput,
+    });
 };
 
 export const closeSiteEditor = (restoreFocus = true): void => {
@@ -588,8 +587,9 @@ export const closeSiteEditor = (restoreFocus = true): void => {
     elements.modal.setAttribute("aria-hidden", "true");
     clearAllErrors();
 
-    if (restoreFocus) lastFocused?.focus();
-    lastFocused = null;
+    const handle = dialogHandle;
+    dialogHandle = null;
+    handle?.close({ restoreFocus });
 };
 
 export const initSiteEditor = (): void => {
@@ -605,15 +605,6 @@ export const initSiteEditor = (): void => {
     elements.cancel.addEventListener("click", () => closeSiteEditor());
     elements.close.addEventListener("click", () => closeSiteEditor());
     elements.overlay.addEventListener("click", () => closeSiteEditor());
-
-    document.addEventListener("keydown", (event) => {
-        if (event.defaultPrevented) return;
-        if (event.key === "Escape" && isOpen && !isConfirmDialogOpen()) {
-            event.preventDefault();
-            event.stopPropagation();
-            closeSiteEditor();
-        }
-    });
 
     elements.iconInput.addEventListener("input", updatePreview);
     elements.urlInput.addEventListener("input", updatePreview);

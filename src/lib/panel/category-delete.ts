@@ -1,5 +1,6 @@
 import { showToast } from "../toast";
-import { isConfirmDialogOpen, openConfirmDialog } from "./confirm";
+import { openDialog, type DialogHandle } from "../dialog";
+import { openConfirmDialog } from "./confirm";
 import { deleteCategory, getPanelConfig, subscribePanelConfig } from "./store";
 import type { PanelCategory } from "./types";
 
@@ -33,7 +34,7 @@ let isOpen = false;
 let elements: CategoryDeleteElements | null = null;
 let currentCategoryId: string | null = null;
 let onClosed: (() => void) | null = null;
-let lastFocused: HTMLElement | null = null;
+let dialogHandle: DialogHandle | null = null;
 
 const getElement = <T extends HTMLElement>(id: string): T | null =>
     document.getElementById(id) as T | null;
@@ -140,8 +141,9 @@ const hideModal = (restoreFocus: boolean): void => {
     elements.modal.setAttribute("aria-hidden", "true");
     clearError();
 
-    if (restoreFocus) lastFocused?.focus();
-    lastFocused = null;
+    const handle = dialogHandle;
+    dialogHandle = null;
+    handle?.close({ restoreFocus });
 };
 
 const closeAndNotify = (restoreFocus = true): void => {
@@ -282,15 +284,14 @@ export const openCategoryDelete = (
     populateTargets(targets, targets[0]?.id ?? "");
     updateUi();
 
-    lastFocused =
-        document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : null;
-
     elements.modal.classList.remove("hidden");
     elements.modal.setAttribute("aria-hidden", "false");
     isOpen = true;
-    window.setTimeout(() => elements?.cancel.focus(), 0);
+    dialogHandle = openDialog({
+        modal: elements.modal,
+        onRequestClose: () => closeAndNotify(),
+        initialFocus: elements.cancel,
+    });
 };
 
 const handleConfirm = async (): Promise<void> => {
@@ -382,15 +383,6 @@ export const initCategoryDelete = (): void => {
     elements.target.addEventListener("change", clearError);
     elements.confirm.addEventListener("click", () => {
         void handleConfirm();
-    });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.defaultPrevented) return;
-        if (event.key !== "Escape" || !isOpen) return;
-        if (isConfirmDialogOpen()) return;
-        event.preventDefault();
-        event.stopPropagation();
-        closeAndNotify();
     });
 
     subscribePanelConfig((_config, change) => {

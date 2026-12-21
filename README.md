@@ -8,14 +8,14 @@
 - 🧩 **自定义搜索引擎** - 界面内添加/编辑/清除自定义引擎，URL 支持 `{q}` 占位符
 - 🌐 **分类导航** - 可折叠分类卡片，支持按名称/URL/描述/标签/分类标题搜索
 - 🎨 **毛玻璃 UI** - Tailwind CSS v4 玻璃拟态，动态背景图平滑过渡，模糊/饱和度可调
-- 🛠️ **可视化编辑器** - 编辑模式下新增/编辑/删除网站、拖拽排序、隐藏网站，管理分类（含移动或级联删除），导出/导入 JSON 备份，恢复默认
-- ⚡ **性能优化** - 图标懒加载、可见区域优先状态检测、`requestIdleCallback` 延迟初始化、事件委托、debounce、WeakMap 文本缓存
+- 🛠️ **可视化编辑器** - 编辑模式下新增/编辑/删除网站、拖拽排序、快捷隐藏/显示网站，管理分类（含移动或级联删除），导出/导入 JSON 备份，撤销/重做（最多 50 步），恢复默认
+- ⚡ **性能优化** - 图标按需子集、编辑相关代码按需加载、图标懒加载、可见区域优先状态检测、`requestIdleCallback` 延迟初始化、事件委托、debounce、WeakMap 文本缓存；第三方背景图不再抢占首屏优先级
 - 📱 **响应式布局** - 1-5 列自适应网格，适配桌面、平板和手机
 - 🌍 **天气胶囊** - 浏览器定位获取当地天气，失败时回退北京，点击刷新
 - 🏷️ **服务商检测** - 识别 Cloudflare / EdgeOne 边缘节点与访客 IP（页脚区域懒加载）
 - 💬 **一言（Hitokoto）** - 随机名言作为搜索框提示，可自定义 API
 - ⚙️ **设置面板** - 毛玻璃强度/饱和度、背景图 URL、一言 API、备份导入导出
-- ⌨️ **键盘快捷键** - `/` 聚焦搜索、`Escape` 清除搜索、方向键导航引擎菜单
+- ⌨️ **键盘快捷键** - `/` 聚焦搜索、`Ctrl/Cmd+K` 随时聚焦搜索、`Escape` 清除搜索/关闭当前弹窗、方向键与数字键 `1-9` 导航/选择搜索引擎；编辑模式下 `Ctrl/Cmd+Z` 撤销、`Ctrl/Cmd+Shift+Z`（或 `Ctrl+Y`）重做
 - ♿ **无障碍支持** - ARIA 标签、键盘导航、`prefers-reduced-motion` 适配
 
 ## 🚀 快速开始
@@ -58,22 +58,27 @@ panel/
 │   │   └── links.ts                # 默认分类、链接与搜索引擎配置
 │   ├── lib/
 │   │   ├── config.ts               # 常量、DOM 选择器、API/天气/图标端点
+│   │   ├── dialog.ts               # 统一弹窗基础设施（焦点陷阱 / inert / 滚动锁 / Esc 栈 / 焦点还原）
 │   │   ├── storage.ts / dom.ts / time.ts / utils.ts
 │   │   ├── search-engine.ts / search-ui.ts / search-filter.ts
 │   │   ├── settings.ts / background.ts / hitokoto.ts / custom-engine.ts
 │   │   ├── site-status.ts          # 站点状态：并发队列 + sessionStorage 缓存
 │   │   ├── network-info.ts         # 页脚 IP / 线路信息
 │   │   ├── weather/                # 浏览器定位 + 天气 API
-│   │   └── panel/                  # 导航编辑器（19 个模块）
+│   │   └── panel/                  # 导航编辑器（按需加载）
 │   │       ├── types.ts / defaults.ts / legacy.ts
-│   │       ├── store.ts            # 唯一数据源：校验 → 持久化 → 通知
+│   │       ├── store.ts            # 唯一数据源：校验 → 持久化 → 通知；含撤销/重做历史
 │   │       ├── validate.ts / ids.ts / icon.ts
 │   │       ├── render.ts / view.ts / drag-sort.ts
 │   │       ├── site-editor.ts / category-editor.ts / category-manager.ts / category-delete.ts
-│   │       ├── editor.ts / confirm.ts / data-panel.ts / backup.ts
+│   │       ├── editor.ts / editor-bootstrap.ts / confirm.ts / data-panel.ts / backup.ts
 │   │       └── settings-runtime.ts
+│   ├── assets/fonts/               # Font Awesome 子集字体（按需生成，见「修改图标」）
 │   └── styles/
-│       └── global.css              # Tailwind v4 分层 + 设计令牌 / 组件样式 / 动画 / 响应式
+│       ├── global.css              # Tailwind v4 分层 + 设计令牌 / 组件样式 / 动画 / 响应式
+│       ├── icons.css               # 按需生成的图标子集 CSS
+│       ├── dialog.css              # 弹窗环境样式（滚动锁）
+│       └── enhance.css             # 编辑工具栏等增强样式
 ├── shared/
 │   ├── paths.js / paths.d.ts       # PANEL_BASE / PANEL_API_BASE 归一化
 │   └── api/                        # API 唯一实现（纯 JS + 手写 d.ts）
@@ -90,6 +95,7 @@ panel/
 ├── SECURITY.md                     # 漏洞披露与安全基线
 ├── public/                         # 静态资源（favicon、图标、robots.txt）
 ├── scripts/
+│   ├── build-icons.mjs             # Font Awesome 按需子集生成/校验
 │   └── generate-deployment-files.mjs  # 构建后生成 _routes.json / _headers（含安全头）
 └── astro.config.ts                 # 静态输出、Tailwind、dev API 代理、API 基址注入
 ```
@@ -163,7 +169,10 @@ export const CATEGORIES: Category[] = [
 
 | 模式 | 说明 |
 |------|------|
-| **单一数据源** | `src/lib/panel/store.ts` 是唯一写入口，强制「校验 → 持久化 → 更新内存 → 通知订阅者」，写失败不污染内存 |
+| **单一数据源** | `src/lib/panel/store.ts` 是唯一写入口，强制「校验 → 持久化 → 更新内存 → 通知订阅者」，写失败不污染内存；内置最多 50 步撤销/重做历史 |
+| **统一弹窗** | `src/lib/dialog.ts` 维护弹窗栈：Esc 只关栈顶、Tab 焦点陷阱、背景 `inert`、滚动锁与焦点还原；设置/编辑器/确认/自定义引擎等弹窗共用 |
+| **按需加载** | 编辑器/备份/确认弹窗模块（约 3k 行）打包为独立 chunk，打开设置或首次点击编辑/备份时再加载，首屏 JS 从约 99 KB 降到约 66 KB |
+| **按需图标** | Font Awesome 只打包 `src` 实际用到的图标（子集字体 + 精简 CSS），构建 CSS 从约 157 KB 降到约 80 KB，字体从 235 KB 降到约 8 KB |
 | **纯字符串渲染** | `render.ts` 只产出 HTML 字符串（全部经过 `escapeHtml/escapeAttr`），`view.ts` 负责重渲染与重新绑定 |
 | **单调事件委托** | 分类折叠、拖拽排序、引擎菜单都挂在常驻容器上，重渲染后无需重新绑定 |
 | **IntersectionObserver** | 可见链接优先检测状态，分类/页脚入场动画按可见性触发 |
@@ -247,6 +256,8 @@ pnpm security:audit  # 依赖漏洞审计
 ### 修改图标
 
 浏览 [Font Awesome 图标库](https://fontawesome.com/icons)，使用对应类名：`fas fa-*`（实心）、`far fa-*`（线条）、`fab fa-*`（品牌）。设置 `useIcon: true` 时优先使用网站 favicon，失败回退 Font Awesome。
+
+> **图标按需打包**：Font Awesome 已改为按需子集（不再全量引入），只包含 `src` 中实际用到的图标；页面编辑表单里手填的其他 `fa-*` 类名不会渲染。新增/更换图标后请运行 `node scripts/build-icons.mjs --fonts`，再运行 `node scripts/build-icons.mjs --check`（字体子集化需要 Python + fonttools + brotli，详见 [src/assets/fonts/README.md](src/assets/fonts/README.md)）。
 
 ## 📱 浏览器兼容性
 

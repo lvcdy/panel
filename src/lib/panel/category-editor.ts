@@ -1,5 +1,5 @@
 import { showToast } from "../toast";
-import { isConfirmDialogOpen } from "./confirm";
+import { openDialog, type DialogHandle } from "../dialog";
 import { isValidIconClass, normalizeIconClass } from "./icon";
 import {
     addCategory,
@@ -39,7 +39,7 @@ let elements: CategoryEditorElements | null = null;
 let mode: "add" | "edit" = "add";
 let editingCategoryId: string | null = null;
 let onClosed: (() => void) | null = null;
-let lastFocused: HTMLElement | null = null;
+let dialogHandle: DialogHandle | null = null;
 
 const getElement = <T extends HTMLElement>(id: string): T | null =>
     document.getElementById(id) as T | null;
@@ -143,8 +143,9 @@ const hideEditor = (restoreFocus: boolean): void => {
     elements.modal.setAttribute("aria-hidden", "true");
     clearAllErrors();
 
-    if (restoreFocus) lastFocused?.focus();
-    lastFocused = null;
+    const handle = dialogHandle;
+    dialogHandle = null;
+    handle?.close({ restoreFocus });
 };
 
 const closeAndNotify = (restoreFocus = true): void => {
@@ -287,16 +288,15 @@ export const openCategoryEditor = (
         elements.visibleInput.checked = true;
     }
 
-    lastFocused =
-        document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : null;
-
     elements.modal.classList.remove("hidden");
     elements.modal.setAttribute("aria-hidden", "false");
     isOpen = true;
     updatePreview();
-    window.setTimeout(() => elements?.nameInput.focus(), 0);
+    dialogHandle = openDialog({
+        modal: elements.modal,
+        onRequestClose: () => closeAndNotify(),
+        initialFocus: elements.nameInput,
+    });
 };
 
 export const initCategoryEditor = (): void => {
@@ -312,15 +312,6 @@ export const initCategoryEditor = (): void => {
     elements.cancel.addEventListener("click", () => closeAndNotify());
     elements.close.addEventListener("click", () => closeAndNotify());
     elements.overlay.addEventListener("click", () => closeAndNotify());
-
-    document.addEventListener("keydown", (event) => {
-        if (event.defaultPrevented) return;
-        if (event.key === "Escape" && isOpen && !isConfirmDialogOpen()) {
-            event.preventDefault();
-            event.stopPropagation();
-            closeAndNotify();
-        }
-    });
 
     elements.iconInput.addEventListener("input", updatePreview);
 

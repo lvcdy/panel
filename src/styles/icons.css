@@ -1,0 +1,421 @@
+/*!
+ * Font Awesome Free 7.3.1 按需子集：solid 70 个 / brands 7 个图标
+ * 来源: https://fontawesome.com — License: https://fontawesome.com/license/free
+ * Icons: CC BY 4.0 · Fonts: SIL OFL 1.1 · Code: MIT — Copyright 2026 Fonticons, Inc.
+ *
+ * 本文件由 scripts/build-icons.mjs 自动生成，请勿手工编辑：
+ *   node scripts/build-icons.mjs           按 src 中实际用到的图标重新生成
+ *   node scripts/build-icons.mjs --fonts   同时重新子集化字体（需要 Python + fonttools + brotli）
+ *   node scripts/build-icons.mjs --check   校验图标覆盖、无多余图标、字体子集覆盖
+ *
+ * 说明：
+ * - 图标类名与 Font Awesome 7 一致，仍使用 --fa 自定义属性 + ::before 的 content: var(--fa) 机制渲染。
+ * - 已移除未使用的图标类与 FA 工具类（动画、尺寸、固定宽度、旋转等，当前源码均未使用）。
+ * - 子集字体按 SIL OFL 1.1 保留字体名条款重命名为 "Panel Icons Solid" / "Panel Icons Brands"；
+ *   完整许可证见 src/assets/fonts/FontAwesome-LICENSE.txt。
+ */
+
+:root,
+:host {
+  --fa-family-classic: 'Panel Icons Solid';
+  --fa-family-brands: 'Panel Icons Brands';
+  --fa-font-solid: normal 900 1em/1 var(--fa-family-classic);
+  --fa-font-brands: normal 400 1em/1 var(--fa-family-brands);
+  --fa-style-family-classic: var(--fa-family-classic);
+}
+
+@font-face {
+  font-family: "Panel Icons Solid";
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+  src: url("../assets/fonts/fa-solid-subset.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Panel Icons Brands";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../assets/fonts/fa-brands-subset.woff2") format("woff2");
+}
+
+.fa-solid,
+.fa-regular,
+.fa-brands,
+.fa-classic,
+.fas,
+.far,
+.fab,
+.fa {
+  --_fa-family: var(--fa-family, var(--fa-style-family, 'Panel Icons Solid'));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: var(--fa-display, inline-block);
+  font-family: var(--_fa-family);
+  font-feature-settings: normal;
+  font-style: normal;
+  font-synthesis: none;
+  font-variant: normal;
+  font-weight: var(--fa-style, 900);
+  line-height: 1;
+  text-align: center;
+  text-rendering: auto;
+  width: var(--fa-width, 1.25em);
+}
+
+:is(.fas,
+.far,
+.fab,
+.fa-solid,
+.fa-regular,
+.fa-brands,
+.fa-classic,
+.fa)::before {
+  content: var(--fa)/"";
+}
+
+@supports not (content: ""/"") {
+  :is(.fas,
+  .far,
+  .fab,
+  .fa-solid,
+  .fa-regular,
+  .fa-brands,
+  .fa-classic,
+  .fa)::before {
+    content: var(--fa);
+  }
+}
+
+.fas {
+  --fa-family: var(--fa-family-classic);
+  --fa-style: 900;
+}
+
+.fa-classic {
+  --fa-family: var(--fa-family-classic);
+}
+
+.fa-solid {
+  --fa-style: 900;
+}
+
+.fab,
+.fa-brands,
+.fa-classic.fa-brands {
+  --fa-family: var(--fa-family-brands);
+  --fa-style: 400;
+}
+
+/* ---- 实际用到的图标：solid（Panel Icons Solid，70 个） ---- */
+
+.fa-arrow-down {
+  --fa: "\f063";
+}
+
+.fa-arrow-right {
+  --fa: "\f061";
+}
+
+.fa-arrow-up {
+  --fa: "\f062";
+}
+
+.fa-blog {
+  --fa: "\f781";
+}
+
+.fa-bolt {
+  --fa: "\f0e7";
+}
+
+.fa-book {
+  --fa: "\f02d";
+}
+
+.fa-book-open {
+  --fa: "\f518";
+}
+
+.fa-briefcase {
+  --fa: "\f0b1";
+}
+
+.fa-certificate {
+  --fa: "\f0a3";
+}
+
+.fa-chalkboard-user {
+  --fa: "\f51c";
+}
+
+.fa-check {
+  --fa: "\f00c";
+}
+
+.fa-chevron-down {
+  --fa: "\f078";
+}
+
+.fa-chevron-right {
+  --fa: "\f054";
+}
+
+.fa-circle-check {
+  --fa: "\f058";
+}
+
+.fa-circle-exclamation {
+  --fa: "\f06a";
+}
+
+.fa-circle-info {
+  --fa: "\f05a";
+}
+
+.fa-cloud {
+  --fa: "\f0c2";
+}
+
+.fa-cloud-bolt {
+  --fa: "\f76c";
+}
+
+.fa-cloud-meatball {
+  --fa: "\f73b";
+}
+
+.fa-cloud-moon {
+  --fa: "\f6c3";
+}
+
+.fa-cloud-rain {
+  --fa: "\f73d";
+}
+
+.fa-cloud-showers-heavy {
+  --fa: "\f740";
+}
+
+.fa-cloud-sun {
+  --fa: "\f6c4";
+}
+
+.fa-cloud-upload-alt {
+  --fa: "\f0ee";
+}
+
+.fa-compact-disc {
+  --fa: "\f51f";
+}
+
+.fa-compass {
+  --fa: "\f14e";
+}
+
+.fa-database {
+  --fa: "\f1c0";
+}
+
+.fa-eye {
+  --fa: "\f06e";
+}
+
+.fa-eye-slash {
+  --fa: "\f070";
+}
+
+.fa-flask {
+  --fa: "\f0c3";
+}
+
+.fa-folder {
+  --fa: "\f07b";
+}
+
+.fa-folder-open {
+  --fa: "\f07c";
+}
+
+.fa-folder-tree {
+  --fa: "\f802";
+}
+
+.fa-gauge-high {
+  --fa: "\f625";
+}
+
+.fa-gear {
+  --fa: "\f013";
+}
+
+.fa-globe {
+  --fa: "\f0ac";
+}
+
+.fa-graduation-cap {
+  --fa: "\f19d";
+}
+
+.fa-grip-vertical {
+  --fa: "\f58e";
+}
+
+.fa-key {
+  --fa: "\f084";
+}
+
+.fa-language {
+  --fa: "\f1ab";
+}
+
+.fa-lightbulb {
+  --fa: "\f0eb";
+}
+
+.fa-link {
+  --fa: "\f0c1";
+}
+
+.fa-lock {
+  --fa: "\f023";
+}
+
+.fa-magnifying-glass {
+  --fa: "\f002";
+}
+
+.fa-map-marker-alt {
+  --fa: "\f3c5";
+}
+
+.fa-moon {
+  --fa: "\f186";
+}
+
+.fa-network-wired {
+  --fa: "\f6ff";
+}
+
+.fa-paw {
+  --fa: "\f1b0";
+}
+
+.fa-pen {
+  --fa: "\f304";
+}
+
+.fa-plus {
+  --fa: "\+";
+}
+
+.fa-qrcode {
+  --fa: "\f029";
+}
+
+.fa-robot {
+  --fa: "\f544";
+}
+
+.fa-rotate {
+  --fa: "\f2f1";
+}
+
+.fa-rotate-left {
+  --fa: "\f2ea";
+}
+
+.fa-rotate-right {
+  --fa: "\f2f9";
+}
+
+.fa-server {
+  --fa: "\f233";
+}
+
+.fa-shield-alt {
+  --fa: "\f3ed";
+}
+
+.fa-sliders-h {
+  --fa: "\f1de";
+}
+
+.fa-smog {
+  --fa: "\f75f";
+}
+
+.fa-snowflake {
+  --fa: "\f2dc";
+}
+
+.fa-star {
+  --fa: "\f005";
+}
+
+.fa-sun {
+  --fa: "\f185";
+}
+
+.fa-temperature-high {
+  --fa: "\f769";
+}
+
+.fa-temperature-low {
+  --fa: "\f76b";
+}
+
+.fa-terminal {
+  --fa: "\f120";
+}
+
+.fa-times {
+  --fa: "\f00d";
+}
+
+.fa-toolbox {
+  --fa: "\f552";
+}
+
+.fa-trash {
+  --fa: "\f1f8";
+}
+
+.fa-wifi {
+  --fa: "\f1eb";
+}
+
+.fa-wind {
+  --fa: "\f72e";
+}
+
+/* ---- 实际用到的图标：brands（Panel Icons Brands，7 个） ---- */
+
+.fa-alipay {
+  --fa: "\f642";
+}
+
+.fa-bilibili {
+  --fa: "\e3d9";
+}
+
+.fa-github {
+  --fa: "\f09b";
+}
+
+.fa-google {
+  --fa: "\f1a0";
+}
+
+.fa-microsoft {
+  --fa: "\f3ca";
+}
+
+.fa-tiktok {
+  --fa: "\e07b";
+}
+
+.fa-zhihu {
+  --fa: "\f63f";
+}

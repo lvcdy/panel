@@ -1,8 +1,8 @@
 import { closeSettingsPanel } from "../settings";
 import { showToast } from "../toast";
+import { openDialog, type DialogHandle } from "../dialog";
 import { openCategoryDelete } from "./category-delete";
 import { openCategoryEditor } from "./category-editor";
-import { isConfirmDialogOpen } from "./confirm";
 import { isValidIconClass, normalizeIconClass } from "./icon";
 import {
     getPanelConfig,
@@ -23,7 +23,7 @@ interface CategoryManagerElements {
 let initialized = false;
 let isOpen = false;
 let elements: CategoryManagerElements | null = null;
-let lastFocused: HTMLElement | null = null;
+let dialogHandle: DialogHandle | null = null;
 
 const getElement = <T extends HTMLElement>(id: string): T | null =>
     document.getElementById(id) as T | null;
@@ -159,15 +159,14 @@ export const openCategoryManager = (): void => {
     closeSettingsPanel();
     renderCategoryList();
 
-    lastFocused =
-        document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : null;
-
     elements.modal.classList.remove("hidden");
     elements.modal.setAttribute("aria-hidden", "false");
     isOpen = true;
-    window.setTimeout(() => elements?.add.focus(), 0);
+    dialogHandle = openDialog({
+        modal: elements.modal,
+        onRequestClose: () => closeCategoryManager(),
+        initialFocus: elements.add,
+    });
 };
 
 const closeCategoryManager = (restoreFocus = true): void => {
@@ -177,8 +176,9 @@ const closeCategoryManager = (restoreFocus = true): void => {
     elements.modal.classList.add("hidden");
     elements.modal.setAttribute("aria-hidden", "true");
 
-    if (restoreFocus) lastFocused?.focus();
-    lastFocused = null;
+    const handle = dialogHandle;
+    dialogHandle = null;
+    handle?.close({ restoreFocus });
 };
 
 const handleListClick = (event: Event): void => {
@@ -245,14 +245,6 @@ export const initCategoryManager = (): void => {
             mode: "add",
             onClosed: () => openCategoryManager(),
         });
-    });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape" || !isOpen) return;
-        if (isConfirmDialogOpen()) return;
-        event.preventDefault();
-        event.stopPropagation();
-        closeCategoryManager();
     });
 
     subscribePanelConfig((_config, change) => {

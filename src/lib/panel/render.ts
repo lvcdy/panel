@@ -101,6 +101,13 @@ const renderLinkActions = (
     }
 
     actions.push(
+        actionButton(
+            "toggle-link-visible",
+            link.visible ? "fa-eye-slash" : "fa-eye",
+            link.visible ? "隐藏网站" : "显示网站",
+            "data-link-id",
+            link.id,
+        ),
         actionButton("delete-link", "fa-trash", "删除网站", "data-link-id", link.id),
     );
 

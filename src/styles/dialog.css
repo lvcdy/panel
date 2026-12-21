@@ -1,0 +1,5 @@
+/* 统一弹窗基础设施的环境样式（配合 src/lib/dialog.ts） */
+
+html.dialog-open {
+  overflow: hidden;
+}

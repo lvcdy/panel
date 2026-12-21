@@ -114,7 +114,7 @@ export const CATEGORIES = [
       { name: "腾讯云", url: "https://console.cloud.tencent.com/", icon: "fas fa-network-wired", color: "#0052d9", useIcon: true },
       { name: "阿里云", url: "https://home.console.aliyun.com/home/dashboard/ProductAndService", icon: "fab fa-alipay", color: "#ff6a00", useIcon: true },
       { name: "rls", url: "https://rls.ovh/", icon: "fas fa-terminal", color: "#ed1c24", useIcon: true },
-      { name: "举个栗子", url: "https://www.alcy.cc/", icon: "fas fa-chestnut", color: "#27ae60", useIcon: true },
+      { name: "举个栗子", url: "https://www.alcy.cc/", icon: "fas fa-lightbulb", color: "#27ae60", useIcon: true },
       { name: "中国科学技术大学测速网站", url: "https://test.ustc.edu.cn/", icon: "fas fa-gauge-high", color: "#004098", useIcon: true },
       { name: "ip测漏", url: "https://ipcelou.com", icon: "fas fa-shield-alt", color: "#2c3e50", useIcon: true },
       { name: "双子星", url: "https://v2-dev.xsyd.top/", icon: "fas fa-star", color: "#f1c40f", useIcon: true },

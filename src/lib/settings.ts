@@ -1,6 +1,6 @@
 import { setCustomBackgroundUrl } from "./background";
 import { fetchHitokoto, setCustomHitokotoApi } from "./hitokoto";
-import { isConfirmDialogOpen } from "./panel/confirm";
+import { openDialog, type DialogHandle } from "./dialog";
 import { getPanelSettings, updatePanelSettings } from "./panel/store";
 import type { GlassSettings, PanelSettings } from "./panel/types";
 import { showToast } from "./toast";
@@ -129,12 +129,19 @@ const readSliderValue = (
         : fallback;
 };
 
+let dialogHandle: DialogHandle | null = null;
+
 const openPanel = (panel: HTMLElement, overlay: HTMLElement, toggleBtn: HTMLElement) => {
     panel.classList.add("active");
     overlay.classList.add("active");
     toggleBtn.classList.add("active");
     toggleBtn.setAttribute("aria-expanded", "true");
     panel.setAttribute("aria-hidden", "false");
+    dialogHandle = openDialog({
+        modal: panel,
+        onRequestClose: () => closePanel(panel, overlay, toggleBtn),
+        previousFocus: toggleBtn,
+    });
 };
 
 const closePanel = (panel: HTMLElement, overlay: HTMLElement, toggleBtn: HTMLElement) => {
@@ -143,6 +150,9 @@ const closePanel = (panel: HTMLElement, overlay: HTMLElement, toggleBtn: HTMLEle
     toggleBtn.classList.remove("active");
     toggleBtn.setAttribute("aria-expanded", "false");
     panel.setAttribute("aria-hidden", "true");
+    const handle = dialogHandle;
+    dialogHandle = null;
+    handle?.close();
 };
 
 const togglePanel = (panel: HTMLElement, overlay: HTMLElement, toggleBtn: HTMLElement) => {
@@ -297,14 +307,6 @@ export const initSettings = () => {
         if (event.key === "Enter") {
             event.preventDefault();
             (hitokotoApplyBtn as HTMLButtonElement | null)?.click();
-        }
-    });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && panel.classList.contains("active")) {
-            // 确认弹窗打开时，Esc 只关闭弹窗，不关闭设置面板。
-            if (isConfirmDialogOpen()) return;
-            closePanel(panel, overlay, toggleBtn);
         }
     });
 };

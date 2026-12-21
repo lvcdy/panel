@@ -1,19 +1,28 @@
 import { closeSettingsPanel } from "../settings";
 import { showToast } from "../toast";
+import { isAnyDialogOpen } from "../dialog";
 import { openCategoryDelete } from "./category-delete";
 import { openCategoryEditor } from "./category-editor";
 import { openCategoryManager } from "./category-manager";
 import { openConfirmDialog } from "./confirm";
 import { closeSiteEditor, openSiteEditor } from "./site-editor";
 import {
+    canRedoPanelConfig,
+    canUndoPanelConfig,
     deleteLink,
     getPanelConfig,
     moveLinkBy,
+    redoPanelConfig,
+    subscribePanelConfig,
+    undoPanelConfig,
+    updateLink,
 } from "./store";
 import { isNavigationEditMode, setNavigationEditMode } from "./view";
 
 let initialized = false;
 let toolbar: HTMLElement | null = null;
+let undoButton: HTMLButtonElement | null = null;
+let redoButton: HTMLButtonElement | null = null;
 
 const setToolbarVisible = (visible: boolean): void => {
     toolbar?.classList.toggle("hidden", !visible);
@@ -24,6 +33,26 @@ const setToolbarVisible = (visible: boolean): void => {
 const getSearchQuery = (): string =>
     (document.getElementById("searchInput") as HTMLInputElement | null)?.value.trim() ??
     "";
+
+const syncHistoryButtons = (): void => {
+    const setState = (button: HTMLButtonElement | null, enabled: boolean): void => {
+        if (!button) return;
+        button.disabled = !enabled;
+        button.setAttribute("aria-disabled", String(!enabled));
+    };
+    setState(undoButton, canUndoPanelConfig());
+    setState(redoButton, canRedoPanelConfig());
+};
+
+const applyHistory = (direction: "undo" | "redo"): void => {
+    const result = direction === "undo" ? undoPanelConfig() : redoPanelConfig();
+    syncHistoryButtons();
+    if (!result.ok) {
+        showToast(result.message, "info", 1800);
+        return;
+    }
+    showToast(direction === "undo" ? "已撤销上一步" : "已重做", "success", 1400);
+};
 
 const enterEditMode = (): void => {
     closeSettingsPanel();
@@ -152,6 +181,32 @@ const handleGridClick = (event: Event): void => {
         return;
     }
 
+    if (action === "toggle-link-visible") {
+        event.preventDefault();
+        event.stopPropagation();
+        const linkId = actionElement.dataset.linkId;
+        if (!linkId) return;
+
+        let currentVisible: boolean | null = null;
+        for (const category of getPanelConfig().categories) {
+            const link = category.links.find((item) => item.id === linkId);
+            if (link) {
+                currentVisible = link.visible;
+                break;
+            }
+        }
+        if (currentVisible === null) return;
+
+        const nextVisible = !currentVisible;
+        const result = updateLink(linkId, { visible: nextVisible });
+        if (!result.ok) {
+            showToast(result.message, "error", 5000);
+            return;
+        }
+        showToast(nextVisible ? "网站已显示" : "网站已隐藏", "success", 1600);
+        return;
+    }
+
     if (action === "delete-link") {
         event.preventDefault();
         event.stopPropagation();
@@ -198,12 +253,45 @@ export const initNavigationEditor = (): void => {
     const addButton = document.getElementById("panel-add-site-btn");
     const manageButton = document.getElementById("panel-manage-categories-btn");
     const exitButton = document.getElementById("panel-exit-edit-btn");
+    undoButton = document.getElementById("panel-undo-btn") as HTMLButtonElement | null;
+    redoButton = document.getElementById("panel-redo-btn") as HTMLButtonElement | null;
 
     openButton?.addEventListener("click", enterEditMode);
     addButton?.addEventListener("click", addSiteFromToolbar);
     manageButton?.addEventListener("click", () => openCategoryManager());
     exitButton?.addEventListener("click", exitEditMode);
+    undoButton?.addEventListener("click", () => applyHistory("undo"));
+    redoButton?.addEventListener("click", () => applyHistory("redo"));
     grid.addEventListener("click", handleGridClick);
 
+    // 卡片/分类/设置变化后同步撤销/重做按钮可用状态。
+    subscribePanelConfig(() => {
+        syncHistoryButtons();
+    });
+
+    // 编辑模式下 Ctrl/Cmd+Z 撤销，Ctrl/Cmd+Shift+Z 或 Ctrl+Y 重做。
+    document.addEventListener("keydown", (event) => {
+        if (!isNavigationEditMode() || isAnyDialogOpen()) return;
+        if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+
+        const target = event.target;
+        if (
+            target instanceof HTMLElement &&
+            (target.isContentEditable ||
+                /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+        ) {
+            return;
+        }
+
+        const key = event.key.toLowerCase();
+        const isUndo = key === "z" && !event.shiftKey;
+        const isRedo = (key === "z" && event.shiftKey) || (key === "y" && event.ctrlKey);
+        if (!isUndo && !isRedo) return;
+
+        event.preventDefault();
+        applyHistory(isUndo ? "undo" : "redo");
+    });
+
     setToolbarVisible(false);
+    syncHistoryButtons();
 };

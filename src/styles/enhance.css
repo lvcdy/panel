@@ -1,0 +1,23 @@
+/* 体验增强相关的少量补充样式 */
+
+/* 编辑工具栏新增撤销/重做按钮后，窄屏允许换行避免溢出 */
+@media (max-width: 640px) {
+  .panel-edit-toolbar {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.35rem;
+    border-radius: 1rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .panel-edit-toolbar .panel-btn-text {
+    display: none;
+  }
+}
+
+.panel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}

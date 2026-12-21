@@ -49,6 +49,17 @@ export const setupInputHandlers = (
     }, 150);
 
     let originalPlaceholder = "";
+    let idlePlaceholder = "";
+
+    // 一言结果可能在搜索框聚焦期间到达：先记住，失焦后再应用，避免覆盖引擎提示。
+    window.addEventListener("hitokoto:updated", (event) => {
+        const text = (event as CustomEvent<unknown>).detail;
+        if (typeof text !== "string" || !text) return;
+        idlePlaceholder = text;
+        if (document.activeElement !== input) {
+            input.placeholder = text;
+        }
+    });
 
     input.addEventListener("focus", () => {
         originalPlaceholder = input.placeholder;
@@ -61,7 +72,7 @@ export const setupInputHandlers = (
 
     input.addEventListener("blur", () => {
         if (!input.value.trim()) {
-            input.placeholder = originalPlaceholder;
+            input.placeholder = idlePlaceholder || originalPlaceholder;
             showAllIcons();
         }
     });

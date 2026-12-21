@@ -30,10 +30,12 @@ export const initSettingsRuntime = (): void => {
 
     applyGlassSettings(previous.glass);
     syncSettingsControls(previous);
-    initBackgroundImage();
     window.dispatchEvent(new CustomEvent("custom-search-engine:updated"));
 
+    // 第三方资源（背景图、一言）都延后到首屏渲染后的空闲时段，并按低优先级加载，
+    // 不与首屏 CSS/字体/脚本争抢带宽。
     scheduleInit(() => {
+        initBackgroundImage();
         void fetchHitokoto(getSearchInput());
     });
 

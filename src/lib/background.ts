@@ -63,5 +63,6 @@ export const setCustomBackgroundUrl = (
 };
 
 export const initBackgroundImage = (): void => {
-    applyBackgroundSetting(getSavedBackgroundUrl(), "high");
+    // 低优先级加载：默认背景来自第三方图床，不应阻塞首屏关键资源。
+    applyBackgroundSetting(getSavedBackgroundUrl(), "low");
 };

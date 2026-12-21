@@ -7,6 +7,7 @@ import {
 import { GOOGLE_SVG_ICON, DEFAULT_SEARCH_URL } from "../lib/config";
 import { isValidHttpUrl } from "../lib/utils";
 import { showToast } from "../lib/toast";
+import { openDialog, type DialogHandle } from "../lib/dialog";
 import * as UI from "../lib";
 
 /** 初始化搜索引擎选择、自定义引擎模态框、搜索输入 */
@@ -69,13 +70,9 @@ export const initSearch = (els: ReturnType<typeof UI.createElementCache>) => {
     if (addCustomEngineLabel) addCustomEngineLabel.textContent = "编辑搜索引擎";
   };
 
-  let lastFocusedBeforeModal: HTMLElement | null = null;
+  let dialogHandle: DialogHandle | null = null;
 
   const openCustomEngineModal = () => {
-    lastFocusedBeforeModal =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
     const config = getSavedCustomSearchEngine();
     if (customEngineNameInput) customEngineNameInput.value = config?.name || "";
     if (customEngineUrlInput) customEngineUrlInput.value = config?.url || "";
@@ -84,51 +81,25 @@ export const initSearch = (els: ReturnType<typeof UI.createElementCache>) => {
     if (customEngineModal) {
       customEngineModal.classList.remove("hidden");
       customEngineModal.setAttribute("aria-hidden", "false");
+      dialogHandle = openDialog({
+        modal: customEngineModal,
+        onRequestClose: () => closeCustomEngineModal(),
+        initialFocus: customEngineUrlInput,
+        // 打开前引擎菜单已被隐藏，焦点会落回 body；显式还原到引擎按钮。
+        previousFocus: els.engineBtn ?? els.input,
+      });
     }
-    customEngineUrlInput?.focus();
   };
 
   const closeCustomEngineModal = () => {
     if (customEngineModal) {
       customEngineModal.classList.add("hidden");
       customEngineModal.setAttribute("aria-hidden", "true");
-      lastFocusedBeforeModal?.focus();
-      lastFocusedBeforeModal = null;
+      const handle = dialogHandle;
+      dialogHandle = null;
+      handle?.close();
     }
   };
-
-  const modalEl = customEngineModal;
-  if (modalEl) {
-    // 弹窗内的 Esc 与 Tab 焦点陷阱：aria-modal 要求焦点不能逃出弹窗。
-    modalEl.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        closeCustomEngineModal();
-        return;
-      }
-
-      if (event.key !== "Tab") return;
-
-      const focusables = Array.from(
-        modalEl.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((element) => element.offsetParent !== null);
-
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (!first || !last) return;
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    });
-  }
 
   const emitCustomEngineUpdated = () => {
     window.dispatchEvent(new CustomEvent("custom-search-engine:updated"));
@@ -211,10 +182,6 @@ export const initSearch = (els: ReturnType<typeof UI.createElementCache>) => {
         event.preventDefault();
         customEngineSaveBtn?.click();
       }
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeCustomEngineModal();
-      }
     });
   });
 
@@ -257,6 +224,15 @@ export const initSearch = (els: ReturnType<typeof UI.createElementCache>) => {
 
   // ── 全局键盘快捷键 ──
   document.addEventListener("keydown", (event) => {
+    // Ctrl/Cmd+K：任何位置聚焦搜索框（输入框内也可用，方便快速切换）。
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      if (!els.input) return;
+      event.preventDefault();
+      els.input.focus();
+      els.input.select();
+      return;
+    }
+
     if (event.key === "/" && document.activeElement === document.body) {
       event.preventDefault();
       els.input?.focus();

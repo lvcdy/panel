@@ -28,6 +28,19 @@ export const setupEngineButtonHandler = (engineBtn: HTMLElement | null, menu: HT
         const current = document.activeElement as HTMLElement;
         const idx = items.indexOf(current);
 
+        // 数字键 1-9 直接选择对应的搜索引擎（忽略隐藏项）。
+        if (/^[1-9]$/.test(e.key)) {
+            const engines = Array.from(
+                menu.querySelectorAll<HTMLElement>(".engine-item"),
+            ).filter((item) => !item.classList.contains("hidden"));
+            const target = engines[Number(e.key) - 1];
+            if (target) {
+                e.preventDefault();
+                target.click();
+            }
+            return;
+        }
+
         switch (e.key) {
             case "ArrowDown":
                 e.preventDefault();
